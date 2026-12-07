@@ -1,3 +1,4 @@
+
 openapi: 3.0.3
 info:
   title: API supporting the communication standards for transactions on ITMOs (Work In Progress)
@@ -9,8 +10,8 @@ info:
      decision 6/CMA.4, annex I, chapter I.B are expected to adhere to this API when they interoperate.
      <br><br><b>Current status</b>
      <br><br>v0.0.4 corresponds to the Interoperability Standards version 1.0</b>.
-     <br><br>v0.0.5 corresponds includes changes for Interoperability Standards version 1.0 Errata)
-  version: 0.0.5
+     <br><br>v0.0.6 corresponds includes changes for Interoperability Standards version 1.0 Errata)
+  version: 0.0.6
   contact: 
     name: UNFCCC secretariat (Voluntary forum of Article 6 registry system administrators and technical experts)
     email: a6rsaf@unfccc.int
@@ -1787,9 +1788,9 @@ components:
           pattern: '^[A-Z]{2}\d{2}[a-zA-Z0-9]{4,30}$'
           description: Identifier of an Account.<br>
             IBAN conformant account number:<br>
-            -	Country code (using ISO 3166-1 alpha-2) of the Party holding the account – two letters,<br>
-            -	Check digits (using MOD-97-10 as per ISO/IEC 7064:2003)  – two digits, and<br>
-            -	Basic Bank Account Number (BBAN) – 11 to 30 alphanumeric characters.
+            - Country code (using ISO 3166-1 alpha-2) of the Party holding the account – two letters,<br>
+            - Check digits (using MOD-97-10 as per ISO/IEC 7064:2003)  – two digits, and<br>
+            - Basic Bank Account Number (BBAN) – 11 to 30 alphanumeric characters.
           example: "IE64IRCE92050112345678"
         accountType:
           type: integer
@@ -1901,19 +1902,25 @@ components:
         fromRegistry:
            $ref: "#/components/schemas/RegistryId"
         fromAccount:
-          type: integer
-          format: int32
-          minimum: 1
-          maximum: 999999999
-          example: 7564
+          type: string
+          pattern: '^[A-Z]{2}\d{2}[a-zA-Z0-9]{4,30}$'
+          description: Identifier of source account.<br>
+            IBAN conformant account number:<br>
+            - Country code (using ISO 3166-1 alpha-2) of the Party holding the account - two letters,<br>
+            - Check digits (using MOD-97-10 as per ISO/IEC 7064:2003)  - two digits, and<br>
+            - Basic Bank Account Number (BBAN) - 11 to 30 alphanumeric characters.
+          example: "IE64IRCE92050112345678"
         toRegistry:
           $ref: "#/components/schemas/RegistryId"
         toAccount:
-          type: integer
-          format: int32
-          minimum: 1
-          maximum: 999999999
-          example: 38444
+          type: string
+          pattern: '^[A-Z]{2}\d{2}[a-zA-Z0-9]{4,30}$'
+          description: Identifier of the destination account.<br>
+            IBAN conformant account number:<br>
+            - Country code (using ISO 3166-1 alpha-2) of the Party holding the account – two letters,<br>
+            - Check digits (using MOD-97-10 as per ISO/IEC 7064:2003)  – two digits, and<br>
+            - Basic Bank Account Number (BBAN) – 11 to 30 alphanumeric characters.
+          example: "IE64IRCE92050112345678"
         isFirstTransfer:
           type: boolean
           description: True if this transaction is the first transfer for the ITMOs.<br>
@@ -2021,113 +2028,6 @@ components:
           example: "Proposed issuance of ITMOs BEL342-15341 under CA998 exceed the 10000 tonnes of CO2 authorized for CA998."
       additionalProperties: false
 
-    Authorization:
-      type: object
-      description: Abstract superclass for authorisations
-      required:
-        - authorizingPartyId
-        - authorizationRef
-        - authorizationDate
-        - version
-        - lastChangeDate
-        - startDate
-        - endDate
-        - isAuthorizationForCA
-        - isAuthorizationForITMOs
-        - isAuthorizationForEntities
-      properties:
-        authorizingPartyId:
-          description: ISO-3166-1 alpha-3 code of the participating Party reporting this authorization,<br>
-            as per common nomenclatures.
-          type: string
-          example: "BEL"
-        authorizationRef:
-           $ref: '#/components/schemas/AuthorizationRef'
-        authorizationDate:
-          description: Datestamp of the authorisation of the cooperative approach.
-            A cooperative approach may be authorised multiple times.  Only the latest is valid.
-          type: string
-          format: date
-          example: "2024-07-21"
-        version:
-          description: Version of the authorisation of the cooperative approach.  The latest version is valid.
-          type: string
-          example: "1.0"
-        lastChangeDate:
-          description: Date of last change to the authorization.
-          type: string
-          format: date
-          example: "2024-07-21"
-        startDate:
-          description: start date of the authorization.
-          type: string
-          format: date
-          example: "2024-07-21"
-        endDate:
-          description: end date of the authorization.
-          type: string
-          format: date
-          example: "2026-07-21"
-        isAuthorizationForCA:
-          description: Is this authorization for a cooperative approach
-          type: boolean
-        isAuthorizationForITMOs:
-          description: Is this authorization for ITMOs
-          type: boolean
-        isAuthorizationForEntities:
-          description: Is this authorization for a entities
-          type: boolean
-        NDCStartDate:
-          description: start date of NDC period of the issuing Party.
-          type: string
-          format: date
-          example: "2024-07-21"
-        NDCEndDate:
-          description: end date of the NDC period of the issuing Party.
-          type: string
-          format: date
-          example: "2026-07-21"
-        possibleChanges:
-          description: Where changes to the authorizaton may occur,<br><br>
-            information on the circumstances in which such changes may occur,<br><br>
-            and a desciption of the process for managing them<br><br>
-            in a way that avoids double counting.
-          type: array
-          items:
-            description: A possible change, and the management process.
-            type: string
-            example: "a possible change"
-        actualChanges:
-          description: Where changes to the authorizaton have occurred,<br><br>
-            a description of the curcumstances in which the change occurred,<br><br>
-            and and how the changes follow the process for managing them<br><br>
-            in a way that avoids double counting.
-          type: array
-          items:
-            description: A occurred change, and the followed management process.
-            type: string
-            example: ""
-        changeDelta:
-          description: Where changes to the authorizaton have occurred,<br><br>
-            a description of the specific change in respect,<br><br>
-            to the earlier version of the authorization.
-          type: array
-          items:
-            description: What has changed.
-            type: string
-            example: "the difference"
-        termsAndConditions:
-          description: optionally provided terms and conditions for this authorisation
-          type: array
-          items:
-            type: string
-        additionalInfo:
-          description: Any additional information the Party submitted with the authorisation.
-          type: array
-          items:
-            type: string
-            maxLength:  255
-      additionalProperties: false
 
     AuthorizationRef:
       type: object
@@ -2146,255 +2046,6 @@ components:
           example: "1.0"
       additionalProperties: false
 
-    CooperativeApproachAuthorization:
-      type: object
-      required:
-        - authorization
-        - cooperativeApproachAuthorized
-      properties:
-        authorization:
-          $ref: '#/components/schemas/Authorization'
-        cooperativeApproachAuthorized:
-           $ref: '#/components/schemas/CooperativeApproach'
-      additionalProperties: false
-
-    ITMOAuthorization:
-      type: object
-      required:
-        - authorization
-        - cooperativeApproachId
-        - purposeForAuthorization
-        - quantityCO2
-        - vintages
-      properties:
-        authorization:
-          $ref: '#/components/schemas/Authorization'
-        cooperativeApproachId:
-          description: Cooperative approaches under Article 6.2.<br><br>
-            The format of the string is \"CANNNN\" where the \"CA\" is the fixed prefix, and NNNN is a four-digit integer,<br><br>
-            that shall be incremented by one for each additional agreed cooperative approach, and added to this common nomenclature.
-          type: string
-          example: "CA0002"
-        purposeForAuthorization:
-          description: Purpose for authorisation as described by Decision 6/CMA.4 para 17 (j)<br><br>
-            Refer to common nomenclatures for code lookup.
-          type: integer
-          minimum: 1
-          maximum: 7
-          example: 1
-        OIMPsAuthorized:
-          description: Only applicable if the authorization is for OIMP.<br><br>
-            This field specifies the other international mitigation purpose (OIMP) authorised for this cooperative approaches
-          type: array
-          items:
-            type: string
-        quantityCO2:
-          description: Quantity of ITMOs in metric tons of CO2 equivalent.
-          type: integer
-          format: int32
-          minimum: 1
-          maximum: 999999999
-          example: 7144362
-        vintages:
-          description: Years in which mitigation outcomes occured as covered by the authorisation
-          type: array
-          items:
-            type: integer
-            minimum: 2021
-            maximum: 9999
-            example: 2025
-        authorizationRegistryId:
-#         description: The registry the participating Party has access to, for tracking and reccording ITMOs.
-          $ref: "#/components/schemas/RegistryId"
-        underlyingCooperativeApproaches:
-          description: Details, including registries and frameworks used by the ITMOs.
-          type: array
-          items:
-#           description: Relevant registries in any underlying regulations, frameworks, standards, or procedures.
-            $ref: "#/components/schemas/UnderlyingCooperativeApproach"
-      additionalProperties: false
-
-    UnderlyingCooperativeApproach:
-      type: object
-      required:
-        - registryId
-        - approachName
-      properties:
-        registryId:
-#         description: The identifier of the relavant registry in a underlying approach
-          $ref: "#/components/schemas/RegistryId"
-        approachName:
-          description: Name of the underlying regulation, framework, standard, or procedure<br>
-            under which the relevant registry operates.
-      additionalProperties: false
-
-    EntityAuthorization:
-      type: object
-      required:
-        - authorization
-        - cooperativeApproachId
-        - authorisedEntityIds
-      properties:
-        authorization:
-          $ref: '#/components/schemas/Authorization'
-        cooperativeApproachId:
-          description: the cooperativeApproach for which these entities are authorised.
-          type: string
-          example: "CA0002"
-        authorisedEntityIds:
-          description: Unique identifier of entities that are authorised as per common nomenclatures, if applicable.<br><br>
-            These entities are added to the cooperative approach's list of authorised entities.
-          type: array
-          items:
-            type: string
-      additionalProperties: false
-
-
-    CooperativeApproach:
-      type: object
-      required:
-        - cooperativeApproachId
-        - authorisationId
-        - otherParticipatingParties
-        - startDate
-        - endDate
-        - metric
-        - sectors
-        - mitigationTypes
-        - activityTypes
-      properties:
-        cooperativeApproachId:
-          description: Cooperative approaches under Article 6.2.<br><br>
-            The format of the string is \"CANNNN\" where the \"CA\" is the fixed prefix, and NNNN is a four-digit integer,<br><br>
-            that shall be incremented by one for each additional agreed cooperative approach, and added to this common nomenclature.
-          type: string
-          example: "CA0002"
-        authorisationId:
-          description: Authorization Id as assigned by the Party authorizing this cooperative approach.
-          type: string
-          example: "GUY 2024-CA1"
-        otherParticipatingParties:
-          description: Identifiers of other participating Parties covered by authorization of cooperative approach.
-          type: array
-          items:
-            description: ISO-3166-1 alpha-3 code of the participating Party as per common nomenclatures.
-            type: string
-            example: "BEL"
-        startDate:
-          description: start date of the cooperative approach.
-          type: string
-          format: date
-          example: "2024-07-21"
-        endDate:
-          description: end date of the cooperative approach.
-          type: string
-          format: date
-          example: "2026-07-21"
-        firstTransferForOIMP:
-          description: Only for authorisations for use toward OIMP.<br><br>
-            Specifies the first transfer definition used by the Pary pursuant to decision 2/CMA.3, annex, para. 2(b).<br><br>
-            Refer to common nomenclatures for code lookup.
-          type: integer
-          minimum: 2
-          maximum: 4
-          example: 2          
-        metric:
-          description: The metric used to measure the ITMO.<br><br>
-            As defined per common nomenclature - recognised values are \"GHG\" and \"non-GHG\".
-          type: string
-          example: "GHG"
-        nonGHGMetrics:
-          description: The nonGHG metrics used by this cooperative approach
-          type: array
-          items:
-            $ref: '#/components/schemas/NonGHGMetric'
-        sectors:
-          description: One or more sectors where the mitigation outcome will occur as per common nomenclatures based on IPCC guidelines.<br><br>
-            Refer to common nomenclature for recognised values for \"sectors\".
-          type: array
-          items:
-            type: string
-        mitigationTypes:
-          description: The mitigation type(s) covered by the cooperative approach.<br><br>
-            Refer to common nomenclatures for recognised values for  \"mitigationTypes\".
-          type: integer
-          example: 1
-        activityTypes:
-          description: The mitigation activity type(s) from which the ITMOs were generated.<br><br>
-            Refer to common nomenclature for recognised values for \"activityTypes\".
-          type: array
-          items:
-            type: integer
-            example: 1
-        activities:
-          description: More information of the activities
-          type: array
-          items:
-             $ref: '#/components/schemas/ActivityRef'
-        authorisedEntityIds:
-          description: Unique identifier of entities that are authorised as per common nomenclatures,<br><br>
-            for this cooperative approach, if applicable.
-          type: array
-          items:
-            type: string
-        mitigationOutcomeDocHashes:
-          description: (required by Decision 6/CMA.4, annex I, para.4). ITMOs must be traceable to their mitigation outcomes.<br><br>
-            This array contains the SHA256 hashes of all mitigation outcome documents for this cooperativeApproach.<br><br>
-            The UNFCCC will store all MO documents, and provide an API getMitigationOutcomeDoc(cooperativeApproachId, sha256)
-            that will return the URL of the MO document corresponding to the hash.
-          type: array
-          minItems: 1
-          items:
-            description: SHA256 hash of a single mitigation outcome document
-            type: string
-            example: "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-        otherReferences:
-          description: Identification of, or coress-reference to, underlying regulations,<br><br>
-            frameworks, standards, or procedures,<br><br>
-            including any specific methodologies underpinning the cooperative approach.
-          type: array
-          items:
-            type: string
-            example: ""
-      additionalProperties: false
-
-    NonGHGMetric:
-      type: object
-      required:
-        - metric
-        - conversion
-        - gwpValues
-      properties:
-        metric:
-          description: The non-GHG metric name
-          type: string
-          example: "megawatt hours of renewable electricity generation"
-        conversion:
-          description: the conversion factor to convert the metric to 1 metric tonne of C02.
-          type: number
-          format: double
-          example: 0.39
-        gwpValues:
-          description: If the mitigation outcome involves a non-CO2 greenhouse gas(es),<br><br>
-            the global warming potential (GWP) value(s) applied,<br><br>
-            consistent with the relevant CMA decisions (e.g.,\'100-year values from 5th assessment report by the IPCC\').
-          type: string
-      additionalProperties: false
-
-    ActivityRef:
-      type: object
-      required:
-        - activityName
-      properties:
-        activityId:
-          description: the identifier of the activity, if it has one
-          type: string
-          example: ""
-        activityName:
-          description: the name of the activity
-          type: string
-          example: ""
-      additionalProperties: false
 
 
     Message:
